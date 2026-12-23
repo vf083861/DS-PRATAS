@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Prata — Inventário e Vendas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>DS PRATA</h1>
+        <p class="subtitle">Gestão local de inventário, consulta visual e vendas</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnNovoProduto" class="btn btn-primary">+ Novo Produto</button>
+        <button id="btnExportar" class="btn btn-secondary">Exportar JSON</button>
+        <label class="btn btn-secondary file-label">
+          Importar JSON
+          <input type="file" id="inputImportar" accept=".json" hidden />
+        </label>
+        <button id="btnResetCatalogo" class="btn btn-danger-outline">Restaurar Padrão</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="catalogo">Catálogo</button>
+      <button class="tab" data-tab="vendas">Vendas (<span id="vendasCount">0</span>)</button>
+    </nav>
+
+    <section id="tab-catalogo" class="tab-panel active">
+      <div class="filters">
+        <input type="search" id="buscaInput" placeholder="Buscar por ID ou nome (ex: PRD-013, riviera, grumet)..." />
+        <select id="categoriaSelect">
+          <option value="">Todas as categorias</option>
+          <option value="Pulseiras">Pulseiras</option>
+          <option value="Braceletes">Braceletes</option>
+        </select>
+        <select id="estoqueSelect">
+          <option value="">Todo o estoque</option>
+          <option value="disponivel">Disponíveis (&gt; 0)</option>
+          <option value="baixo">Estoque baixo (1 un.)</option>
+          <option value="zerado">Esgotados (0)</option>
+        </select>
+      </div>
+
+      <div id="catalogoGrid" class="catalog-grid"></div>
+    </section>
+
+    <section id="tab-vendas" class="tab-panel">
+      <div class="table-wrap">
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>ID</th>
+              <th>Produto</th>
+              <th>Qtd</th>
+              <th>Unitário</th>
+              <th>Total</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="vendasBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Produto (Criar / Editar) -->
+  <dialog id="modalProduto" class="modal">
+    <form id="formProduto" class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalProdutoTitulo">Novo Produto</h2>
+        <button type="button" class="icon-btn" data-close="modalProduto">✕</button>
+      </div>
+
+      <input type="hidden" id="prodEditId" />
+
+      <div class="form-grid">
+        <label>
+          ID / Código
+          <input type="text" id="prodId" placeholder="PRD-026" required />
+        </label>
+        <label>
+          Nome
+          <input type="text" id="prodNome" required />
+        </label>
+        <label>
+          Categoria
+          <select id="prodCategoria">
+            <option value="Pulseiras">Pulseiras</option>
+            <option value="Braceletes">Braceletes</option>
+          </select>
+        </label>
+        <label>
+          Preço (R$)
+          <input type="number" id="prodPreco" step="0.01" min="0" required />
+        </label>
+        <label>
+          Estoque
+          <input type="number" id="prodEstoque" min="0" value="1" required />
+        </label>
+        <label>
+          Arquivo de imagem (em <code>img/</code>)
+          <input type="text" id="prodImagem" placeholder="exemplo.jpg" />
+        </label>
+      </div>
+
+      <label class="full">
+        Observações (teor, peso, tamanho)
+        <input type="text" id="prodObs" placeholder="Ex: Prata 925, 18cm, 6.2g" />
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalProduto">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Venda -->
+  <dialog id="modalVenda" class="modal">
+    <form id="formVenda" class="modal-card">
+      <div class="modal-header">
+        <h2>Registrar Venda</h2>
+        <button type="button" class="icon-btn" data-close="modalVenda">✕</button>
+      </div>
+
+      <input type="hidden" id="vendaProdId" />
+      <p id="vendaResumo" class="venda-resumo"></p>
+
+      <label>
+        Quantidade
+        <input type="number" id="vendaQtd" min="1" value="1" required />
+      </label>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalVenda">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Confirmar Venda</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
